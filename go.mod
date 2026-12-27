@@ -1,11 +1,11 @@
 module github.com/akihiroy/pytextcodec
 
-go 1.23.3
+go 1.26.0
 
 require (
 	github.com/stretchr/testify v1.12.1
 	github.com/vmihailenco/msgpack/v5 v5.4.1
-	golang.org/x/text v0.28.0
+	golang.org/x/text v0.45.0
 )
 
 require (
