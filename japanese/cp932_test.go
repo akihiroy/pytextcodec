@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"unicode/utf8"
 
@@ -297,6 +298,51 @@ func TestCP932EncodingBufferHandling(t *testing.T) {
 		assert.Equal(t, 1, n)
 		assert.Equal(t, []byte{0x80}, buf.Bytes())
 	})
+}
+
+func TestCP932EncoderSingleByteShortDst(t *testing.T) {
+	t.Parallel()
+	tests := []struct {
+		input rune
+		want  byte
+	}{
+		{input: '\u0080', want: 0x80},
+		{input: '\uF8F0', want: 0xA0},
+		{input: '\uF8F1', want: 0xFD},
+		{input: '\uF8F2', want: 0xFE},
+		{input: '\uF8F3', want: 0xFF},
+	}
+
+	for _, tt := range tests {
+		t.Run(fmt.Sprintf("%U", tt.input), func(t *testing.T) {
+			t.Parallel()
+			input := string(tt.input)
+
+			t.Run("empty destination", func(t *testing.T) {
+				t.Parallel()
+				encoder := japanese.CP932.NewEncoder()
+				nDst, nSrc, err := encoder.Transform(nil, []byte(input), true)
+				require.Equal(t, transform.ErrShortDst, err)
+				require.Zero(t, nDst)
+				require.Zero(t, nSrc)
+			})
+			t.Run("repeated character", func(t *testing.T) {
+				t.Parallel()
+				encoder := japanese.CP932.NewEncoder()
+				result, _, err := transform.String(encoder, strings.Repeat(input, 1000))
+				require.NoError(t, err)
+				require.Equal(t, strings.Repeat(string([]byte{tt.want}), 1000), result)
+			})
+			t.Run("full destination", func(t *testing.T) {
+				t.Parallel()
+				encoder := japanese.CP932.NewEncoder()
+				result, _, err := transform.String(encoder, strings.Repeat("あ", 64)+input)
+				require.NoError(t, err)
+				require.Len(t, result, 129)
+				require.Equal(t, tt.want, result[128])
+			})
+		})
+	}
 }
 
 func TestCP932Decoding(t *testing.T) {

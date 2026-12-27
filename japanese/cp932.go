@@ -115,6 +115,9 @@ func (c *cp932Encoder) Transform(dst, src []byte, atEOF bool) (nDst, nSrc int, e
 		var d0, d1 byte
 		switch {
 		case r == 0x80:
+			if nDst >= len(dst) {
+				return nDst, nSrc, transform.ErrShortDst
+			}
 			dst[nDst] = 0x80
 			nDst++
 			nSrc += size
@@ -140,11 +143,17 @@ func (c *cp932Encoder) Transform(dst, src []byte, atEOF bool) (nDst, nSrc int, e
 				d1 += 0x41
 			}
 		case r == 0xF8F0:
+			if nDst >= len(dst) {
+				return nDst, nSrc, transform.ErrShortDst
+			}
 			dst[nDst] = 0xA0
 			nDst++
 			nSrc += size
 			continue
 		case r >= 0xF8F1 && r <= 0xF8F3:
+			if nDst >= len(dst) {
+				return nDst, nSrc, transform.ErrShortDst
+			}
 			dst[nDst] = 0xFD + byte(r-0xF8F1)
 			nDst++
 			nSrc += size
