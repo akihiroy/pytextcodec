@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """
 Script to generate CP932 encoder and decoder test data
 
@@ -7,12 +6,11 @@ Script to generate CP932 encoder and decoder test data
 """
 
 import os
-from typing import Dict
 
 import msgpack
 
 
-def generate_cp932_encoder_data() -> Dict[str, bytes]:
+def generate_cp932_encoder_data() -> dict[str, bytes]:
     """
     Generate test data for CP932 encoder
     key: unicode codepoint (0~0x10FFFF) as string
@@ -33,7 +31,7 @@ def generate_cp932_encoder_data() -> Dict[str, bytes]:
     return encoder_data
 
 
-def generate_cp932_decoder_data() -> Dict[str, str]:
+def generate_cp932_decoder_data() -> dict[str, str]:
     """
     Generate test data for CP932 decoder
     key: cp932 byte sequence as hex string
@@ -66,7 +64,7 @@ def generate_cp932_decoder_data() -> Dict[str, str]:
     return decoder_data
 
 
-def save_testdata(encoder_data: Dict[str, bytes], decoder_data: Dict[str, str]):
+def save_testdata(encoder_data: dict[str, bytes], decoder_data: dict[str, str]):
     """Save test data to MessagePack files"""
     output_dir = os.path.dirname(__file__)
 
